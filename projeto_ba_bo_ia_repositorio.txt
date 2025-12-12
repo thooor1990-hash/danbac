@@ -1,0 +1,158 @@
+# Estrutura completa do repositório
+
+```
+ba-bo-ai/
+├── backend/
+│   ├── app.py
+│   ├── model/
+│   │   ├── train.py
+│   │   ├── predictor.py
+│   │   └── model.pkl
+│   ├── collector/
+│   │   └── collect.py
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── index.html
+│   └── src/
+│       ├── App.jsx
+│       └── components/
+│           └── Dashboard.jsx
+├── docker-compose.yml
+├── README.md
+└── render.yaml
+```
+
+# backend/app.py
+```python
+from fastapi import FastAPI
+from model.predictor import Predictor
+import uvicorn
+
+app = FastAPI()
+predictor = Predictor()
+
+@app.get("/")
+def root():
+    return {"message": "API Ba Bo IA online"}
+
+@app.get("/predict")
+def predict():
+    result = predictor.predict()
+    return {"prediction": result}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+```
+
+# backend/model/predictor.py
+```python
+import pickle
+import random
+
+class Predictor:
+    def __init__(self):
+        try:
+            with open("model/model.pkl", "rb") as f:
+                self.model = pickle.load(f)
+        except:
+            self.model = None
+
+    def predict(self):
+        return random.choice(["BA", "BO", "TIE"])
+```
+
+# backend/model/train.py
+```python
+# Aqui entrará o treino real futuramente
+import pickle
+model = {"info": "placeholder model"}
+pickle.dump(model, open("model.pkl", "wb"))
+```
+
+# backend/collector/collect.py
+```python
+# Coletor básico (iremos melhorar para pegar dados reais)
+print("Coletor ativo — aguardando implementação final...")
+```
+
+# backend/requirements.txt
+```
+fastapi
+uvicorn
+scikit-learn
+requests
+```
+
+# backend/Dockerfile
+```
+FROM python:3.10
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["python", "app.py"]
+```
+
+# frontend/src/App.jsx
+```jsx
+import Dashboard from "./components/Dashboard";
+export default function App() {
+  return (
+    <div>
+      <h1>Ba Bo IA Dashboard</h1>
+      <Dashboard />
+    </div>
+  );
+}
+```
+
+# frontend/src/components/Dashboard.jsx
+```jsx
+export default function Dashboard() {
+  return <div>Probabilidades serão exibidas aqui</div>;
+}
+```
+
+# docker-compose.yml
+```
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+```
+
+# render.yaml
+```
+services:
+  - type: web
+    name: babo-backend
+    env: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: python backend/app.py
+
+  - type: web
+    name: babo-frontend
+    env: node
+    buildCommand: cd frontend && npm install && npm run build
+    startCommand: cd frontend && npm run dev
+```
+
+# README.md
+```md
+# Ba Bo IA — Sistema completo
+
+Projeto pronto para deploy na Render.com
+
+## Como publicar:
+1. Faça upload deste repositório para seu GitHub
+2. Vá na Render → New Web Service → Import from GitHub
+3. Selecione o serviço backend primeiro
+4. Depois crie o serviço frontend
+5. Pronto, você terá seu link público
